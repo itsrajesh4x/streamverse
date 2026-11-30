@@ -1,0 +1,21 @@
+name: Clean old runs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every finished run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run list --limit 500 --json databaseId,status --jq '.[] | select(.status=="completed") | .databaseId' | while read id; do
+            gh run delete "$id" || true
+          done
